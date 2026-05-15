@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TWTH Project Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- EmailJS — uncomment after signup at emailjs.com -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script> -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f4f0;color:#1a1a18;font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+.sb{width:250px;min-width:250px;background:#fff;border-right:1px solid #d3d1c7;display:flex;flex-direction:column;overflow:hidden}
+.sb-top{padding:14px;border-bottom:1px solid #d3d1c7}
+.sb-co{font-size:10px;font-weight:700;letter-spacing:.08em;color:#888780;margin-bottom:2px}
+.sb-ti{font-size:15px;font-weight:500}
+.sb-role{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.role-badge{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:500}
+.role-admin{background:#eaf3de;color:#3b6d11}
+.role-viewer{background:#faeeda;color:#854f0b}
+.sb-nav{padding:8px 0;border-bottom:1px solid #d3d1c7}
+.nav-item{padding:7px 14px;font-size:13px;color:#5f5e5a;cursor:pointer;display:flex;align-items:center;gap:8px}
+.nav-item:hover,.nav-item.on{background:#f1efe8;color:#1a1a18}
+.nav-item.on{font-weight:500;border-left:3px solid #185fa5}
+.sb-srch{padding:8px;border-bottom:1px solid #d3d1c7}
+.sb-srch input{width:100%;padding:6px 10px;border:1px solid #c4c3bb;border-radius:8px;font-family:inherit;font-size:13px;background:#f5f4f0}
+.cat-row{padding:5px 14px;font-size:13px;color:#5f5e5a;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.cat-row:hover,.cat-row.on{background:#f1efe8;color:#1a1a18}
+.cat-row.on{font-weight:500}
+.cat-n{font-size:11px;background:#e8e7e0;color:#5f5e5a;padding:1px 7px;border-radius:20px}
+.sb-cats{border-bottom:1px solid #d3d1c7;padding:6px 0}
+.proj-list{flex:1;overflow-y:auto;padding:6px 0}
+.pi{padding:8px 14px;cursor:pointer;border-left:3px solid transparent}
+.pi:hover{background:#f5f4f0}
+.pi.on{background:#e6f1fb;border-left-color:#185fa5}
+.pi-id{font-size:11px;color:#888780}
+.pi-nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-mt{font-size:11px;color:#888780;margin-top:1px}
+.pi-dots{display:flex;gap:3px;margin-top:3px}
+.pidot{width:8px;height:8px;border-radius:50%}
+.sb-bot{padding:10px;border-top:1px solid #d3d1c7;display:flex;flex-direction:column;gap:6px}
+.main{flex:1;overflow-y:auto;padding:1.25rem}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.pt{font-size:19px;font-weight:500;margin-bottom:2px}
+.ps{font-size:13px;color:#5f5e5a}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;white-space:nowrap;display:inline-block}
+.infog{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.infoi label{font-size:11px;color:#888780;display:block;margin-bottom:2px}
+.infoi span{font-size:13px;font-weight:500}
+.step-tabs{display:flex;background:#f1efe8;border-radius:8px;padding:3px;width:fit-content;margin-bottom:1rem;flex-wrap:wrap;gap:2px}
+.stab{padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;color:#5f5e5a;background:none;border:none;font-family:inherit;display:flex;align-items:center;gap:5px}
+.stab.on{background:#fff;color:#1a1a18;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sdot2{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.card{background:#fff;border:1px solid #d3d1c7;border-radius:12px;padding:1rem 1.125rem;margin-bottom:10px}
+.ct{font-size:14px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gt{width:100%;border-collapse:collapse;font-size:13px}
+.gt th{font-size:11px;font-weight:500;color:#5f5e5a;text-align:left;padding:5px 7px;border-bottom:1px solid #d3d1c7;white-space:nowrap}
+.gt td{padding:6px 7px;border-bottom:1px solid #eee;vertical-align:middle}
+.gt tr:last-child td{border-bottom:none}
+.gt tr:hover td{background:#f9f9f7}
+.gwrap{overflow-x:auto;margin-top:.75rem}
+.grow{display:flex;align-items:center;border-bottom:1px solid #f1efe8;min-height:26px}
+.glbl{width:200px;min-width:200px;font-size:11px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5f5e5a}
+.gbar{position:absolute;height:100%;border-radius:3px;display:flex;align-items:center;padding:0 3px;font-size:9px;font-weight:600;overflow:hidden;white-space:nowrap}
+.gtoday{position:absolute;top:-4px;bottom:-4px;width:1.5px;background:#e24b4a;z-index:5}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}
+.phthumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f1efe8;border:1px solid #d3d1c7;cursor:pointer}
+.phthumb img{width:100%;height:100%;object-fit:cover}
+.phdel{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0}
+.phlbl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.5);color:#fff;font-size:9px;padding:2px 4px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uplbtn{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 14px;border:1.5px dashed #c4c3bb;border-radius:8px;cursor:pointer;font-size:13px;color:#5f5e5a;background:none;font-family:inherit;width:100%;margin-top:6px}
+.uplbtn:hover{border-color:#185fa5;color:#185fa5;background:#e6f1fb}
+.btn{padding:6px 13px;border:1px solid #c4c3bb;border-radius:8px;background:#fff;color:#1a1a18;cursor:pointer;font-family:inherit;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#f1efe8}
+.btn.pri{background:#1a1a18;color:#fff;border-color:#1a1a18}
+.btn.pri:hover{opacity:.85}
+.btn.red{border-color:#f09595;color:#a32d2d}
+.btn.red:hover{background:#fcebeb}
+.btn.blue{background:#185fa5;color:#fff;border-color:#185fa5}
+.btn.green{background:#3b6d11;color:#fff;border-color:#3b6d11}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+.mdl{background:#fff;border-radius:12px;padding:1.125rem;max-width:620px;width:100%;max-height:92vh;overflow-y:auto}
+.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mti{font-size:15px;font-weight:500}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.fg label{font-size:12px;color:#5f5e5a;display:block;margin-bottom:3px}
+.fg input,.fg select,.fg textarea{width:100%;padding:5px 8px;border:1px solid #c4c3bb;border-radius:8px;font-family:inherit;font-size:13px;background:#fff;color:#1a1a18}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:2px solid #185fa5;outline-offset:-1px}
+.lbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lbox img{max-width:90vw;max-height:90vh;border-radius:8px}
+.lclose{position:fixed;top:14px;right:14px;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px}
+.slbl{font-size:11px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;margin-top:10px}
+.rmt{font-size:11px;color:#854f0b;background:#faeeda;padding:2px 8px;border-radius:8px;display:inline-block;margin-top:4px}
+.alrt{padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.alrt.red{background:#fcebeb;border:1px solid #f7c1c1;color:#a32d2d}
+.alrt.amb{background:#faeeda;border:1px solid #fac775;color:#854f0b}
+.alrt.blue{background:#e6f1fb;border:1px solid #b5d4f4;color:#185fa5}
+.alrt.gn{background:#eaf3de;border:1px solid #c0dd97;color:#3b6d11}
+.prog-w{background:#f1efe8;border-radius:20px;height:5px;overflow:hidden;margin-top:4px}
+.prog-b{height:100%;border-radius:20px;background:#639922;transition:width .3s}
+.empty{text-align:center;padding:2rem;color:#888780}
+.db-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.db-card{background:#fff;border:1px solid #d3d1c7;border-radius:12px;padding:14px}
+.db-n{font-size:26px;font-weight:500;margin-top:3px}
+.db-l{font-size:12px;color:#5f5e5a}
+.db-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.db-chart-card{background:#fff;border:1px solid #d3d1c7;border-radius:12px;padding:14px}
+.db-chart-title{font-size:13px;font-weight:500;margin-bottom:12px}
+.chart-wrap{position:relative;height:200px}
+.readonly-banner{background:#faeeda;border:1px solid #fac775;border-radius:8px;padding:8px 14px;margin-bottom:10px;font-size:13px;color:#854f0b;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.pin-mdl{background:#fff;border-radius:16px;padding:1.5rem;max-width:320px;width:100%;text-align:center}
+.pin-input{width:100%;padding:10px;font-size:24px;letter-spacing:.3em;text-align:center;border:1px solid #c4c3bb;border-radius:8px;font-family:monospace;margin:12px 0}
+.email-recip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.email-recip-item{font-size:11px;padding:2px 8px;border-radius:20px;background:#e6f1fb;color:#185fa5;display:flex;align-items:center;gap:4px}
+.send-method{padding:10px 12px;border:1px solid #d3d1c7;border-radius:8px;cursor:pointer;margin-bottom:6px;display:flex;align-items:center;gap:10px;font-size:13px;background:#fff;width:100%;font-family:inherit;color:#1a1a18;text-align:left}
+.send-method:hover{background:#f5f4f0;border-color:#185fa5}
+.send-method i{font-size:18px;color:#185fa5}
+.send-method strong{font-weight:500;display:block}
+.send-method small{font-size:11px;color:#888780}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//   การตั้งค่า (CONFIG) — แก้ตรงนี้
+// ═══════════════════════════════════════════════════
+var ADMIN_PIN = '1234';  // เปลี่ยน PIN ที่นี่
+var DB_URL = 'https://script.google.com/macros/s/AKfycbwdnBvBgPcVzdJvdM2VR-ZpNS8Fbje34KE9Vy-ad1qZhpiIm_Bpqrk-RdmvYcg0-tqyRw/exec'; // Google Apps Script Database URL
+
+// EmailJS Config — ตั้งค่าที่ emailjs.com แล้วใส่ค่าที่นี่
+var EMAILJS = {
+  enabled: false,        // เปลี่ยนเป็น true เมื่อตั้งค่าเสร็จ
+  publicKey: '',         // ใส่ Public Key จาก EmailJS Dashboard
+  serviceId: '',         // ใส่ Service ID
+  templateId: ''         // ใส่ Template ID
+};
+
+// Google Apps Script Web App URL — สำหรับองค์กรที่ใช้ Google Workspace
+var GAS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwdnBvBgPcVzdJvdM2VR-ZpNS8Fbje34KE9Vy-ad1qZhpiIm_Bpqrk-RdmvYcg0-tqyRw/exec';   // Google Apps Script URL
+
+// Email Recipients ตามบทบาท — เปลี่ยนเป็นอีเมลจริง
+var DEFAULT_RECIPIENTS = {
+  approver: 'manager@tri-wall.com',
+  engineering: 'eng@tri-wall.com',
+  maintenance: 'mt@tri-wall.com',
+  accounting: 'accounting@tri-wall.com',
+  management: 'gm@tri-wall.com'
+};
+// ═══════════════════════════════════════════════════
+
+var TODAY = new Date(); TODAY.setHours(0,0,0,0);
+var CATS = ['ทั้งหมด','Kaizen','Project','Improvement','ซื้อเครื่องจักร','สร้างเครื่องจักร'];
+var STEP_NAMES = ['MEMO / อนุมัติ','กำหนดการ + Gantt','จบงาน / เบิกจ่าย','รูปก่อน-หลัง'];
+var STATUSES = ['Completed','On-Process','Pending','Delay','Cancel'];
+var DEPTS = ['Engineering','Production','Maintenance','Quality','Logistics','IT','HR','Finance','General'];
+
+function parseD(s){if(!s)return null;var d=new Date(s);d.setHours(0,0,0,0);return isNaN(d.getTime())?null:d;}
+function fmtD(s){var d=parseD(s);if(!d)return '—';return d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()+543);}
+function diffDays(a,b){return Math.ceil((a.getTime()-b.getTime())/864e5);}
+var SC={'Completed':{bg:'#eaf3de',c:'#3b6d11'},'On-Process':{bg:'#e6f1fb',c:'#185fa5'},'กำลังดำเนินการ':{bg:'#e6f1fb',c:'#185fa5'},'Pending':{bg:'#faeeda',c:'#854f0b'},'Delay':{bg:'#fcebeb',c:'#a32d2d'},'Cancel':{bg:'#f1efe8',c:'#888780'},'High':{bg:'#fcebeb',c:'#a32d2d'},'Medium':{bg:'#faeeda',c:'#854f0b'},'Low':{bg:'#eaf3de',c:'#3b6d11'}};
+function sc(k){return SC[k]||{bg:'#f1efe8',c:'#5f5e5a'};}
+function bdg(txt,k){var s=sc(k||txt);return '<span class="badge" style="background:'+s.bg+';color:'+s.c+'">'+txt+'</span>';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ─── DATA ───────────────────────────────────────────
+var projects = [
+  {id:'B01',name:'Increase FG Canon store space',cat:'Project',area:'สมุทรปราการ',requester:'คุณอาภา อยู่รอด',requesterEmail:'apha@tri-wall.com',dept:'Production',requiredDate:'2024-03-31',owner:'คุณอาภา',pic:'Mr.Akkarapon',supplier:'B B P PRODUCTS CO., LTD.',supplierEmail:'sales@bbp.co.th',budget:970000,priority:'High',start:'2024-02-16',end:'2024-03-31',status:'Completed',stepDone:[1,1,1,1],remark:'',purposes:'เพิ่มพื้นที่จัดเก็บ FG Canon รองรับ Short Line',suppliers:['B B P PRODUCTS CO., LTD.','S.M.K.PRODUCTS CO., LTD.','T.T.C. LOGISTICS CO.,LTD',''],subtasks:[{id:'1.1',desc:'Study product storage',pic:'Mr.Akkarapon',start:'2024-02-06',end:'2024-02-07',dur:2,status:'Completed',remark:''},{id:'1.2',desc:'Find supplier and compare prices',pic:'Mr.Akkarapon',start:'2024-02-07',end:'2024-02-08',dur:2,status:'Completed',remark:''},{id:'1.3',desc:'Prepare project documents PR+PO',pic:'Mr.Akkarapon',start:'2024-02-08',end:'2024-02-22',dur:14,status:'Completed',remark:''},{id:'1.4',desc:'Check on site',pic:'BBP Products',start:'2024-02-23',end:'2024-02-23',dur:1,status:'Completed',remark:''},{id:'1.5',desc:'Prepare work location per schedule',pic:'PD+MT',start:'2024-02-23',end:'2024-03-28',dur:60,status:'Completed',remark:''},{id:'1.6',desc:'Inspect and accept work',pic:'PD+Eng.+MT',start:'2024-03-28',end:'2024-03-31',dur:3,status:'Completed',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}},
+  {id:'B02',name:'Ramp Loading - ลำพูน',cat:'Project',area:'ลำพูน',requester:'คุณพงศธร คำเรือง',requesterEmail:'pongsathorn@tri-wall.com',dept:'Logistics',requiredDate:'2024-05-11',owner:'คุณพงศธร',pic:'Mr.Akkarapon',supplier:'TWTH',supplierEmail:'',budget:150000,priority:'High',start:'2024-03-27',end:'2024-05-11',status:'Completed',stepDone:[1,1,1,0],remark:'Delay 1 เดือน',purposes:'Ramp Loading สำหรับลงสินค้าที่สาขาลำพูน',suppliers:['TWTH','','',''],subtasks:[{id:'2.1',desc:'Study requirements',pic:'Mr.Akkarapon',start:'2024-02-07',end:'2024-02-08',dur:2,status:'Completed',remark:''},{id:'2.2',desc:'Design + analyze material strength',pic:'Mr.Akkarapon',start:'2024-02-08',end:'2024-02-22',dur:14,status:'Completed',remark:''},{id:'2.3',desc:'Prepare PR+PO documents',pic:'Mr.Akkarapon',start:'2024-02-22',end:'2024-02-25',dur:3,status:'Completed',remark:''},{id:'2.4',desc:'Building - cutting steel',pic:'MT',start:'2024-02-25',end:'2024-02-29',dur:4,status:'Completed',remark:''},{id:'2.5',desc:'Spray paint',pic:'MT',start:'2024-03-05',end:'2024-03-08',dur:3,status:'Completed',remark:''},{id:'2.6',desc:'Shipping to Lamphun',pic:'Mr.Akkarapon',start:'2024-03-09',end:'2024-03-10',dur:2,status:'Completed',remark:''},{id:'2.7',desc:'Welding on site',pic:'Supplier',start:'2024-03-10',end:'2024-03-14',dur:4,status:'Completed',remark:''},{id:'2.8',desc:'Test ramp',pic:'PD',start:'2024-03-14',end:'2024-03-15',dur:2,status:'Completed',remark:''},{id:'2.9',desc:'Final inspection',pic:'Supplier',start:'2024-03-15',end:'2024-03-16',dur:2,status:'Completed',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}},
+  {id:'TWTH-26',name:'TV แสดงสถานะการผลิต real-time',cat:'Improvement',area:'โรงงาน 3 แห่ง',requester:'คุณอัครพล เหล่าทพ',requesterEmail:'akkarapon@tri-wall.com',dept:'Engineering',requiredDate:'2024-12-09',owner:'คุณอัครพล',pic:'Mr.Akkarapon',supplier:'First IT Supply Co.,LTD.',supplierEmail:'sales@firstitcenter.com',budget:15000,priority:'Medium',start:'2024-11-26',end:'2024-12-09',status:'Completed',stepDone:[1,1,0,0],remark:'',purposes:'ติด TV แสดงสถานะการผลิตทั้ง 3 โรงงาน real-time',suppliers:['First IT Supply (14,969 THB)','Absolute IT Service (16,574 THB)','HardwareHouse (14,313 THB)',''],subtasks:[{id:'1.1',desc:'สำรวจจุดติดตั้ง TV 3 โรงงาน',pic:'Mr.Akkarapon',start:'2024-11-20',end:'2024-11-22',dur:3,status:'Completed',remark:''},{id:'1.2',desc:'เปรียบราคา Supplier 3 ราย',pic:'Mr.Akkarapon',start:'2024-11-22',end:'2024-11-26',dur:4,status:'Completed',remark:'First IT ราคาดีสุด'},{id:'1.3',desc:'จัดทำเอกสารขออนุมัติ TWTH-24-026',pic:'Mr.Akkarapon',start:'2024-11-26',end:'2024-11-26',dur:1,status:'Completed',remark:''},{id:'1.4',desc:'ออก PO สั่งซื้อ TV + ขาแขวน',pic:'Mr.Akkarapon',start:'2024-11-26',end:'2024-11-28',dur:2,status:'Completed',remark:''},{id:'1.5',desc:'รับสินค้าและตรวจนับ',pic:'Mr.Akkarapon',start:'2024-12-05',end:'2024-12-05',dur:1,status:'Pending',remark:''},{id:'1.6',desc:'ติดตั้ง TV และเดินสาย',pic:'Supplier',start:'2024-12-05',end:'2024-12-07',dur:3,status:'Pending',remark:''},{id:'1.7',desc:'ทดสอบระบบและตรวจรับงาน',pic:'PD+Eng.',start:'2024-12-09',end:'2024-12-09',dur:1,status:'Pending',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}},
+  {id:'TWTH-27',name:'Kaizen - ลดเวลาการเปลี่ยนรุ่น',cat:'Kaizen',area:'สายการผลิต',requester:'คุณอัครพล เหล่าทพ',requesterEmail:'akkarapon@tri-wall.com',dept:'Engineering',requiredDate:'2025-05-30',owner:'คุณอัครพล',pic:'Mr.Akkarapon',supplier:'TWTH',supplierEmail:'',budget:5000,priority:'Medium',start:'2025-01-15',end:'2025-05-30',status:'กำลังดำเนินการ',stepDone:[1,1,0,0],remark:'',purposes:'ลดเวลา Changeover เพิ่ม Efficiency',suppliers:['TWTH','','',''],subtasks:[{id:'1.1',desc:'วัด Changeover ปัจจุบัน (Baseline)',pic:'Mr.Akkarapon',start:'2025-01-10',end:'2025-01-15',dur:5,status:'Completed',remark:''},{id:'1.2',desc:'วิเคราะห์ Waste + Pareto',pic:'Mr.Akkarapon',start:'2025-01-15',end:'2025-01-22',dur:7,status:'Completed',remark:''},{id:'1.3',desc:'ออกแบบวิธีใหม่ (ECRS)',pic:'Mr.Akkarapon',start:'2025-01-22',end:'2025-02-05',dur:14,status:'On-Process',remark:''},{id:'1.4',desc:'ทดลองและเก็บข้อมูล',pic:'PD+MT',start:'2025-02-05',end:'2025-04-30',dur:60,status:'Pending',remark:''},{id:'1.5',desc:'สรุปผลและนำเสนอ',pic:'Mr.Akkarapon',start:'2025-05-01',end:'2025-05-20',dur:20,status:'Pending',remark:''},{id:'1.6',desc:'จัดทำ Standard Work',pic:'PD+Eng.',start:'2025-05-20',end:'2025-05-30',dur:10,status:'Pending',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}},
+  {id:'TWTH-28',name:'สร้างโต๊ะ Multi-function',cat:'สร้างเครื่องจักร',area:'Workshop',requester:'คุณเสกสรรค์ หะริณนิติสุข',requesterEmail:'sekson@tri-wall.com',dept:'Maintenance',requiredDate:'2025-06-15',owner:'คุณเสกสรรค์',pic:'Mr.Akkarapon',supplier:'TWTH',supplierEmail:'',budget:25000,priority:'Low',start:'2025-02-01',end:'2025-06-15',status:'Pending',stepDone:[1,0,0,0],remark:'',purposes:'สร้างโต๊ะอเนกประสงค์สำหรับ Workshop',suppliers:['TWTH','','',''],subtasks:[{id:'1.1',desc:'ออกแบบและกำหนด Spec',pic:'Mr.Akkarapon',start:'2025-01-25',end:'2025-02-01',dur:7,status:'Completed',remark:''},{id:'1.2',desc:'จัดหาวัสดุ',pic:'Mr.Akkarapon',start:'2025-02-01',end:'2025-02-10',dur:9,status:'Pending',remark:''},{id:'1.3',desc:'ตัดและเชื่อมโครงเหล็ก',pic:'MT',start:'2025-02-10',end:'2025-03-01',dur:19,status:'Pending',remark:''},{id:'1.4',desc:'ทาสี',pic:'MT',start:'2025-03-01',end:'2025-03-10',dur:9,status:'Pending',remark:''},{id:'1.5',desc:'ประกอบและทดสอบ',pic:'MT+Eng.',start:'2025-03-10',end:'2025-03-20',dur:10,status:'Pending',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}},
+  {id:'TWTH-29',name:'ระบบ Conveyor กบินทร์บุรี',cat:'ซื้อเครื่องจักร',area:'กบินทร์บุรี',requester:'คุณอัครพล เหล่าทพ',requesterEmail:'akkarapon@tri-wall.com',dept:'Engineering',requiredDate:'2026-06-20',owner:'คุณอัครพล',pic:'Mr.Akkarapon',supplier:'TBD',supplierEmail:'',budget:350000,priority:'High',start:'2026-04-15',end:'2026-06-20',status:'กำลังดำเนินการ',stepDone:[1,0,0,0],remark:'',purposes:'ติดตั้งระบบ Conveyor รองรับการผลิตที่เพิ่มขึ้น',suppliers:['','','',''],subtasks:[{id:'1.1',desc:'ศึกษาความต้องการ',pic:'Mr.Akkarapon',start:'2026-04-01',end:'2026-04-10',dur:9,status:'On-Process',remark:''},{id:'1.2',desc:'เปรียบราคา Supplier',pic:'Mr.Akkarapon',start:'2026-04-10',end:'2026-04-20',dur:10,status:'Pending',remark:''},{id:'1.3',desc:'จัดทำ PR+PO',pic:'Mr.Akkarapon',start:'2026-04-20',end:'2026-04-30',dur:10,status:'Pending',remark:''},{id:'1.4',desc:'ติดตั้ง + Commissioning',pic:'Supplier',start:'2026-05-15',end:'2026-06-10',dur:26,status:'Pending',remark:''},{id:'1.5',desc:'ทดสอบ + ตรวจรับ',pic:'PD+Eng.+MT',start:'2026-06-10',end:'2026-06-20',dur:10,status:'Pending',remark:''}],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}}
+];
+
+var S = {view:'dashboard',selId:'B01',step:0,cat:'ทั้งหมด',search:'',yearFilter:'ทั้งหมด',modal:null,editId:null,lbox:null,form:{},isAdmin:false,pinInput:'',pinError:'',emailStatus:'',lastSaved:'',dbStatus:'',dbLoading:false};
+
+function getP(){return projects.find(function(p){return p.id===S.selId;});}
+function projYear(p){var d=parseD(p.start);return d?d.getFullYear():0;}
+function availableYears(){var ys={};projects.forEach(function(p){var y=projYear(p);if(y)ys[y]=1;});return Object.keys(ys).sort().reverse();}
+function filtP(){return projects.filter(function(p){
+  if(S.cat!=='ทั้งหมด'&&p.cat!==S.cat)return false;
+  if(S.yearFilter!=='ทั้งหมด'&&String(projYear(p))!==S.yearFilter)return false;
+  var q=S.search.toLowerCase();
+  if(q&&!p.name.toLowerCase().includes(q)&&!p.id.toLowerCase().includes(q)&&!(p.requester||'').toLowerCase().includes(q))return false;
+  return true;
+});}
+function deleteProject(pid){
+  if(!S.isAdmin)return;
+  if(!confirm('ยืนยันลบโครงการ "'+pid+'" ? การลบไม่สามารถย้อนกลับได้'))return;
+  projects=projects.filter(function(p){return p.id!==pid;});
+  if(S.selId===pid){var fp=filtP();S.selId=fp.length?fp[0].id:'';}
+  render();
+}
+
+// ─── EMAIL TEMPLATES ───────────────────────────────
+function emailTemplate(p, stepIdx){
+  var stepName = STEP_NAMES[stepIdx];
+  var subj = '[TWTH-'+p.id+'] '+stepName+': '+p.name;
+  var recipients = [];
+  var body = '';
+
+  if(stepIdx===0){
+    recipients = [p.requesterEmail, DEFAULT_RECIPIENTS.approver, DEFAULT_RECIPIENTS.engineering].filter(Boolean);
+    body = 'เรียน ผู้เกี่ยวข้องทุกท่าน\n\nขอแจ้งว่าโครงการ "'+p.name+'" (รหัส '+p.id+') ได้รับการอนุมัติแล้ว\n\n— รายละเอียดโครงการ —\n• ผู้ร้องขอ: '+p.requester+' ('+p.dept+')\n• งบประมาณ: '+p.budget.toLocaleString()+' THB (ไม่รวม VAT)\n• กำหนดใช้งาน: '+fmtD(p.requiredDate)+'\n• Supplier: '+p.supplier+'\n• PIC: '+p.pic+'\n\nกรุณาดำเนินการ Step 2 จัดทำแผนงานต่อไป\n\nขอบคุณครับ';
+  }
+  else if(stepIdx===1){
+    recipients = [p.requesterEmail, p.supplierEmail, DEFAULT_RECIPIENTS.engineering, DEFAULT_RECIPIENTS.maintenance].filter(Boolean);
+    body = 'เรียน ผู้เกี่ยวข้องทุกท่าน\n\nขอแจ้งว่าแผนงานโครงการ "'+p.name+'" (รหัส '+p.id+') พร้อมเริ่มดำเนินการแล้ว\n\n— กำหนดการ —\n• เริ่ม: '+fmtD(p.start)+'\n• สิ้นสุด: '+fmtD(p.end)+'\n• จำนวนงานย่อย: '+p.subtasks.length+' รายการ\n• PIC: '+p.pic+'\n\nรายการงานย่อย:\n'+p.subtasks.map(function(t){return '  '+t.id+' '+t.desc+' ('+fmtD(t.start)+' → '+fmtD(t.end)+') — '+t.pic;}).join('\n')+'\n\nขอให้ทุกฝ่ายเตรียมความพร้อมตามกำหนดด้วยครับ\n\nขอบคุณครับ';
+  }
+  else if(stepIdx===2){
+    recipients = [DEFAULT_RECIPIENTS.accounting, p.requesterEmail, DEFAULT_RECIPIENTS.approver].filter(Boolean);
+    var py1=Math.round(p.budget*.856), py2=p.budget-py1;
+    body = 'เรียน ฝ่ายบัญชี และผู้เกี่ยวข้อง\n\nขอแจ้งว่าโครงการ "'+p.name+'" (รหัส '+p.id+') ได้รับมอบงานเรียบร้อยแล้ว\n\nขอให้ดำเนินการเบิกจ่ายดังนี้\n\n— รายการจ่าย —\n• งวดที่ 1: ค่าวัสดุและอุปกรณ์ '+py1.toLocaleString()+' THB (จ่ายแล้ว)\n• งวดที่ 2: ค่าขนส่งและติดตั้ง '+py2.toLocaleString()+' THB (ขอเบิกจ่าย)\n• รวมทั้งหมด: '+p.budget.toLocaleString()+' THB (ไม่รวม VAT 7%)\n\n— ข้อมูล Supplier —\n• ชื่อ: '+p.supplier+'\n• Email: '+(p.supplierEmail||'—')+'\n\nเอกสารแนบ: ใบรับมอบงาน, ใบแจ้งหนี้\n\nขอบคุณครับ';
+  }
+  else {
+    recipients = [DEFAULT_RECIPIENTS.management, p.requesterEmail, DEFAULT_RECIPIENTS.approver].filter(Boolean);
+    body = 'เรียน ผู้บริหารและผู้เกี่ยวข้อง\n\nขอแจ้งว่าโครงการ "'+p.name+'" (รหัส '+p.id+') ดำเนินการเสร็จสิ้นเรียบร้อยแล้ว\n\n— สรุปโครงการ —\n• ผู้ร้องขอ: '+p.requester+' ('+p.dept+')\n• งบประมาณรวม: '+p.budget.toLocaleString()+' THB\n• ระยะเวลา: '+fmtD(p.start)+' → '+fmtD(p.end)+'\n• Supplier: '+p.supplier+'\n\nรูปก่อน-หลังและเอกสารสรุปได้บันทึกในระบบเรียบร้อย\n\nขอบคุณครับ';
+  }
+
+  return {to: recipients.join(', '), subject: subj, body: body};
+}
+
+// ─── GANTT ──────────────────────────────────────────
+function gantt(subs){
+  if(!subs.length)return '<div class="empty" style="padding:.75rem;font-size:13px">ยังไม่มี Sub-task</div>';
+  var ts=[];subs.forEach(function(t){var s=parseD(t.start),e=parseD(t.end);if(s)ts.push(s.getTime());if(e)ts.push(e.getTime());});ts.push(TODAY.getTime());
+  var mn=new Date(Math.min.apply(null,ts)),mx=new Date(Math.max.apply(null,ts));
+  mn.setDate(mn.getDate()-5);mx.setDate(mx.getDate()+8);
+  var sp=mx.getTime()-mn.getTime()||1;
+  function pct(d){return d?Math.max(0,Math.min(100,(d.getTime()-mn.getTime())/sp*100)):null;}
+  var mths=[],cur=new Date(mn.getFullYear(),mn.getMonth(),1);
+  while(cur<=mx){mths.push({l:(cur.getMonth()+1)+'/'+cur.getFullYear(),p:pct(cur<mn?mn:cur)});cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);}
+  var tp=pct(TODAY);
+  var BC={'Completed':'#639922','On-Process':'#378add','Pending':'#c0dd97','Delay':'#e24b4a','Cancel':'#b4b2a9'};
+  var FC={'Completed':'#fff','On-Process':'#fff','Pending':'#27500a','Delay':'#fff','Cancel':'#fff'};
+  var h='<div class="gwrap"><div style="display:flex;margin-bottom:4px"><div style="width:200px;min-width:200px;font-size:9px;color:#888780;padding:0 6px">รายการ</div><div style="flex:1;position:relative;height:16px">';
+  mths.forEach(function(m){h+='<div style="position:absolute;left:'+m.p.toFixed(1)+'%;font-size:9px;color:#888780;white-space:nowrap;border-left:1px solid #e8e7e0;padding-left:2px;height:100%">'+m.l+'</div>';});
+  h+='</div></div>';
+  subs.forEach(function(t){
+    var sp2=pct(parseD(t.start)),ep=pct(parseD(t.end));
+    var w=sp2!==null&&ep!==null?Math.max(1,ep-sp2):0;
+    var bg=BC[t.status]||'#c4c3bb',fg=FC[t.status]||'#fff';
+    h+='<div class="grow"><div class="glbl" title="'+t.id+' '+t.desc+'"><span style="color:#888780;margin-right:3px">'+t.id+'</span>'+t.desc+'</div>';
+    h+='<div style="flex:1;position:relative;height:16px;background:#f1efe8;border-radius:3px;margin:2px 4px">';
+    if(sp2!==null)h+='<div class="gbar" style="left:'+sp2.toFixed(1)+'%;width:'+w.toFixed(1)+'%;background:'+bg+';color:'+fg+'">'+(w>12?t.id:'')+'</div>';
+    if(tp!==null)h+='<div class="gtoday" style="left:'+tp.toFixed(1)+'%"></div>';
+    h+='</div></div>';
+  });
+  return h+'</div>';
+}
+
+function docs(p,key,lbl,acc){
+  var d=p.docs[key]||[],h='';
+  if(lbl)h+='<div class="slbl">'+lbl+'</div>';
+  if(d.length){h+='<div class="phgrid">';d.forEach(function(f,i){h+='<div class="phthumb">';if(f.t&&f.t.startsWith('image/')){h+='<img src="'+f.d+'" onclick="openLbox(\''+p.id+'\',\''+key+'\','+i+')">';}else{h+='<div style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:4px"><i class="ti ti-file" style="font-size:24px;color:#888780"></i><span style="font-size:9px;color:#888780;padding:0 4px;text-align:center">'+esc(f.n.length>18?f.n.slice(0,18)+'...':f.n)+'</span></div>';}if(S.isAdmin)h+='<button class="phdel" onclick="delDoc(\''+p.id+'\',\''+key+'\','+i+')">✕</button>';h+='<div class="phlbl">'+esc(f.n)+'</div></div>';});h+='</div>';}
+  if(S.isAdmin){h+='<label class="uplbtn" for="upl-'+p.id+'-'+key+'"><i class="ti ti-upload"></i> แนบไฟล์</label><input type="file" id="upl-'+p.id+'-'+key+'" accept="'+(acc||'image/*')+'" multiple style="display:none" onchange="handleUpl(event,\''+p.id+'\',\''+key+'\')">';}else if(!d.length){h+='<div style="font-size:12px;color:#888780;padding:6px 0">ยังไม่มีไฟล์แนบ</div>';}
+  return h;
+}
+
+function stepHTML(p){
+  var i=S.step,h='',canEdit=S.isAdmin;
+  var stepBtns = canEdit ? '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn blue" onclick="openEmail('+i+')"><i class="ti ti-mail"></i> ส่ง Email แจ้งเตือน Step '+(i+1)+'</button><button class="btn'+(p.stepDone[i]?' red':' green')+'" onclick="toggleStep(\''+p.id+'\','+i+')">'+(p.stepDone[i]?'<i class="ti ti-x"></i> ยกเลิก Mark':'<i class="ti ti-check"></i> Mark Step นี้เสร็จ')+'</button></div>' : '';
+
+  if(i===0){
+    h='<div class="card"><div class="ct"><i class="ti ti-file-text"></i> Step 1 — MEMO & การอนุมัติ<span style="margin-left:auto">'+bdg(p.stepDone[0]?'เสร็จสิ้น':'รออนุมัติ',p.stepDone[0]?'Completed':'Pending')+'</span></div>';
+    h+='<div class="infog"><div class="infoi"><label>ผู้ร้องขอ</label><span>'+esc(p.requester||'—')+'</span></div><div class="infoi"><label>หน่วยงาน</label><span>'+esc(p.dept||'—')+'</span></div><div class="infoi"><label>กำหนดใช้งาน</label><span>'+fmtD(p.requiredDate)+'</span></div></div>';
+    h+='<div class="slbl">Supplier ที่เปรียบราคา</div>';
+    h+='<table class="gt" style="margin-bottom:10px"><thead><tr><th>#</th><th>ชื่อ Supplier</th><th>สถานะ</th></tr></thead><tbody>';
+    p.suppliers.forEach(function(s,j){h+='<tr><td style="color:#888780;font-size:11px">Supplier '+(j+1)+'</td><td>'+(s?esc(s):'<span style="color:#888780">—</span>')+'</td><td>'+(s?bdg('ได้รับ Quotation','On-Process'):'—')+'</td></tr>';});
+    h+='</tbody></table>';
+    h+=docs(p,'s1','เอกสาร MEMO, Quotation, ใบอนุมัติ','image/*,application/pdf');
+    h+=stepBtns+'</div>';
+  }
+  if(i===1){
+    h='<div class="card"><div class="ct"><i class="ti ti-calendar-stats"></i> Step 2 — กำหนดการ & Master Schedule';
+    if(canEdit)h+='<button class="btn" style="margin-left:auto" onclick="openAddSub()"><i class="ti ti-plus"></i> เพิ่มรายการ</button>';
+    h+=bdg(p.stepDone[1]?'กำหนดการเสร็จ':'กำลังวางแผน',p.stepDone[1]?'Completed':'Pending')+'</div>';
+    if(p.subtasks.length){
+      h+='<div style="overflow-x:auto"><table class="gt"><thead><tr><th>#</th><th>รายละเอียดงาน</th><th>PIC</th><th>วันเริ่ม</th><th>วันสิ้นสุด</th><th>ระยะเวลา</th><th>สถานะ</th><th>หมายเหตุ</th>';if(canEdit)h+='<th></th>';h+='</tr></thead><tbody>';
+      p.subtasks.forEach(function(t){h+='<tr><td style="color:#888780;font-size:11px;font-weight:600">'+t.id+'</td><td style="font-weight:500">'+esc(t.desc)+'</td><td style="white-space:nowrap;color:#5f5e5a">'+esc(t.pic)+'</td><td style="white-space:nowrap">'+fmtD(t.start)+'</td><td style="white-space:nowrap">'+fmtD(t.end)+'</td><td style="text-align:right">'+t.dur+' วัน</td><td>'+bdg(t.status)+'</td><td style="max-width:120px;font-size:11px;color:#5f5e5a">'+esc(t.remark||'—')+'</td>';if(canEdit)h+='<td><button class="btn" style="padding:3px 8px;font-size:11px" onclick="openEditSub(\''+p.id+'\',\''+t.id+'\')"><i class="ti ti-edit"></i></button></td>';h+='</tr>';});
+      h+='</tbody></table></div><div class="slbl" style="margin-top:14px">Gantt Chart</div>'+gantt(p.subtasks);
+    } else {h+='<div class="empty"><i class="ti ti-calendar-off" style="font-size:28px;display:block;margin-bottom:6px"></i>ยังไม่มี Sub-task</div>';}
+    h+=docs(p,'s2','เอกสาร Step 2 (แผนงาน, Drawing, PR/PO)','image/*,application/pdf');
+    h+=stepBtns+'</div>';
+  }
+  if(i===2){
+    var dn=p.subtasks.filter(function(t){return t.status==='Completed';}).length,tt=p.subtasks.length,pct2=tt?Math.round(dn/tt*100):0,py1=Math.round(p.budget*.856),py2=p.budget-py1;
+    h='<div class="card"><div class="ct"><i class="ti ti-coin"></i> Step 3 — จบงาน & เบิกจ่าย<span style="margin-left:auto">'+bdg(p.stepDone[2]?'รับมอบงานแล้ว':'รอรับมอบ',p.stepDone[2]?'Completed':'Pending')+'</span></div>';
+    h+='<div class="infog"><div class="infoi"><label>งบประมาณ</label><span>'+p.budget.toLocaleString()+' THB</span></div><div class="infoi"><label>Sub-task เสร็จ</label><span>'+dn+'/'+tt+' ('+pct2+'%)</span></div><div class="infoi"><label>กำหนดใช้งาน</label><span>'+fmtD(p.requiredDate)+'</span></div></div>';
+    h+='<div class="prog-w"><div class="prog-b" style="width:'+pct2+'%"></div></div>';
+    h+='<div class="slbl" style="margin-top:12px">รายการจ่ายเงิน</div>';
+    h+='<table class="gt" style="margin-bottom:10px"><thead><tr><th>งวด</th><th>รายการ</th><th style="text-align:right">จำนวนเงิน</th><th>สถานะ</th></tr></thead><tbody>';
+    h+='<tr><td>งวดที่ 1</td><td>ค่าวัสดุและอุปกรณ์</td><td style="text-align:right">'+py1.toLocaleString()+'</td><td>'+bdg('จ่ายแล้ว','Completed')+'</td></tr>';
+    h+='<tr><td>งวดที่ 2</td><td>ค่าขนส่งและค่าติดตั้ง</td><td style="text-align:right">'+py2.toLocaleString()+'</td><td>'+bdg(p.stepDone[2]?'จ่ายแล้ว':'รออนุมัติ',p.stepDone[2]?'Completed':'Pending')+'</td></tr>';
+    h+='</tbody></table>';
+    h+=docs(p,'s3','เอกสาร Step 3 (ใบรับมอบงาน, ใบแจ้งหนี้)','image/*,application/pdf');
+    h+=stepBtns+'</div>';
+  }
+  if(i===3){
+    h='<div class="card"><div class="ct"><i class="ti ti-camera"></i> Step 4 — รูปก่อน & หลัง<span style="margin-left:auto">'+bdg(p.stepDone[3]?'บันทึกครบ':'รอรูปภาพ',p.stepDone[3]?'Completed':'Pending')+'</span></div>';
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem"><div><div class="slbl" style="color:#854f0b">รูปก่อน (Before)</div>'+docs(p,'s4b','','image/*')+'</div><div><div class="slbl" style="color:#3b6d11">รูปหลัง (After)</div>'+docs(p,'s4a','','image/*')+'</div></div>';
+    h+=docs(p,'s3x','เอกสารเพิ่มเติม','image/*,application/pdf');
+    h+=stepBtns+'</div>';
+  }
+  return h;
+}
+
+function dashHTML(){
+  var total=projects.length;
+  var comp=projects.filter(function(p){return p.status==='Completed';}).length;
+  var inprog=projects.filter(function(p){return p.status==='กำลังดำเนินการ'||p.status==='On-Process';}).length;
+  var pending=projects.filter(function(p){return p.status==='Pending';}).length;
+  var cancel=projects.filter(function(p){return p.status==='Cancel';}).length;
+  var totalBudget=projects.reduce(function(a,p){return a+p.budget;},0);
+  var paid=projects.filter(function(p){return p.stepDone[2];}).reduce(function(a,p){return a+p.budget;},0);
+  var overdue=projects.filter(function(p){return p.status!=='Completed'&&parseD(p.end)&&parseD(p.end)<TODAY;}).length;
+
+  var h='<div class="ph"><div><div class="pt">Dashboard สรุปภาพรวม</div><div class="ps">Tri-Wall (Thailand) — ปี 2024-2026</div></div></div>';
+  h+='<div class="db-grid">';
+  h+='<div class="db-card"><div class="db-l">โครงการทั้งหมด</div><div class="db-n">'+total+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">เสร็จสิ้น</div><div class="db-n" style="color:#3b6d11">'+comp+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">กำลังดำเนินการ</div><div class="db-n" style="color:#185fa5">'+inprog+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">เกินกำหนด</div><div class="db-n" style="color:#a32d2d">'+overdue+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">งบรวม (THB)</div><div class="db-n" style="font-size:18px">'+totalBudget.toLocaleString()+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">จ่ายแล้ว</div><div class="db-n" style="font-size:18px;color:#3b6d11">'+paid.toLocaleString()+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">คงเหลือ</div><div class="db-n" style="font-size:18px;color:#854f0b">'+(totalBudget-paid).toLocaleString()+'</div></div>';
+  h+='<div class="db-card"><div class="db-l">อัตราสำเร็จ</div><div class="db-n" style="color:#3b6d11">'+Math.round(comp/total*100)+'%</div></div>';
+  h+='</div>';
+  h+='<div class="db-charts"><div class="db-chart-card"><div class="db-chart-title">สถานะโครงการ</div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></div><div class="db-chart-card"><div class="db-chart-title">งบประมาณตามประเภท (THB)</div><div class="chart-wrap"><canvas id="budgetChart"></canvas></div></div></div>';
+  h+='<div class="card"><div class="ct"><i class="ti ti-receipt"></i> สรุปรายการจ่ายทั้งหมด</div>';
+  h+='<table class="gt"><thead><tr><th>รหัส</th><th>ชื่อโครงการ</th><th>ผู้ร้องขอ</th><th>หน่วยงาน</th><th>กำหนดใช้</th><th style="text-align:right">งบ (THB)</th><th>จ่าย</th><th>สถานะ</th></tr></thead><tbody>';
+  projects.forEach(function(p){h+='<tr><td style="color:#888780;font-size:11px">'+p.id+'</td><td style="font-weight:500">'+esc(p.name)+'</td><td style="color:#5f5e5a">'+esc(p.requester||'—')+'</td><td>'+bdg(p.dept||'—','On-Process')+'</td><td>'+fmtD(p.requiredDate)+'</td><td style="text-align:right;font-weight:500">'+p.budget.toLocaleString()+'</td><td>'+bdg(p.stepDone[2]?'จ่ายแล้ว':'รออนุมัติ',p.stepDone[2]?'Completed':'Pending')+'</td><td>'+bdg(p.status)+'</td></tr>';});
+  h+='<tr style="background:#f9f9f7;font-weight:600"><td colspan="5" style="text-align:right">รวมทั้งหมด</td><td style="text-align:right">'+totalBudget.toLocaleString()+'</td><td colspan="2"></td></tr>';
+  h+='</tbody></table></div>';
+  return h;
+}
+
+var chartInstances={};
+function destroyCharts(){Object.keys(chartInstances).forEach(function(k){try{chartInstances[k].destroy();}catch(e){}});chartInstances={};}
+
+function render(){
+  var fp=filtP(),p=getP(),h='';
+  // SIDEBAR
+  h+='<div class="sb"><div class="sb-top"><div class="sb-co">TRI-WALL (THAILAND)</div><div class="sb-ti">Project Manager</div><div class="sb-role"><span class="role-badge '+(S.isAdmin?'role-admin':'role-viewer')+'">'+(S.isAdmin?'<i class="ti ti-shield-check" style="font-size:11px"></i> Admin':'<i class="ti ti-eye" style="font-size:11px"></i> Viewer')+'</span><button class="btn" style="font-size:11px;padding:3px 8px" onclick="'+(S.isAdmin?'S.isAdmin=false;render()':'S.modal=\'pin\';S.pinInput=\'\';S.pinError=\'\';render()')+'">'+(S.isAdmin?'ออก':'เข้าระบบแก้ไข')+'</button></div></div>';
+  h+='<div class="sb-nav"><div class="nav-item'+(S.view==='dashboard'?' on':'')+'" onclick="S.view=\'dashboard\';render()"><i class="ti ti-chart-bar"></i> Dashboard</div><div class="nav-item'+(S.view==='projects'?' on':'')+'" onclick="S.view=\'projects\';render()"><i class="ti ti-folder"></i> รายการโครงการ</div></div>';
+  if(S.view==='projects'){
+    h+='<div class="sb-srch"><input placeholder="ค้นหา..." value="'+esc(S.search)+'" oninput="S.search=this.value;render()"></div>';
+    var yrs=availableYears();
+    h+='<div style="padding:6px 8px;border-bottom:1px solid #d3d1c7;display:flex;gap:4px;flex-wrap:wrap">';
+    h+='<button style="font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid '+(S.yearFilter==='ทั้งหมด'?'#1a1a18':'#c4c3bb')+';background:'+(S.yearFilter==='ทั้งหมด'?'#1a1a18':'#fff')+';color:'+(S.yearFilter==='ทั้งหมด'?'#fff':'#5f5e5a')+';cursor:pointer;font-family:inherit" onclick="S.yearFilter=\'ทั้งหมด\';render()">ทั้งหมด</button>';
+    yrs.forEach(function(y){var by=Number(y)+543;h+='<button style="font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid '+(S.yearFilter===y?'#185fa5':'#c4c3bb')+';background:'+(S.yearFilter===y?'#185fa5':'#fff')+';color:'+(S.yearFilter===y?'#fff':'#5f5e5a')+';cursor:pointer;font-family:inherit" onclick="S.yearFilter=\''+y+'\';render()">ปี '+by+'</button>';});
+    h+='</div><div class="sb-cats">';
+    CATS.forEach(function(c){
+      var n=c==='ทั้งหมด'
+        ?(S.yearFilter==='ทั้งหมด'?projects.length:projects.filter(function(x){return String(projYear(x))===S.yearFilter;}).length)
+        :projects.filter(function(x){return x.cat===c&&(S.yearFilter==='ทั้งหมด'||String(projYear(x))===S.yearFilter);}).length;
+      h+='<div class="cat-row'+(S.cat===c?' on':'')+'" onclick="S.cat=\''+c+'\';render()"><span>'+c+'</span><span class="cat-n">'+n+'</span></div>';
+    });
+    h+='</div><div class="proj-list">';
+    if(!fp.length)h+='<div class="empty" style="font-size:12px">ไม่พบโครงการ</div>';
+    var grouped={};fp.forEach(function(pr){var y=projYear(pr);if(!grouped[y])grouped[y]=[];grouped[y].push(pr);});
+    Object.keys(grouped).sort().reverse().forEach(function(y){
+      h+='<div style="font-size:10px;font-weight:600;color:#888780;padding:8px 14px 4px;letter-spacing:.05em">ปี '+(Number(y)+543)+' — '+grouped[y].length+' โครงการ</div>';
+      grouped[y].forEach(function(pr){
+        var on=pr.id===S.selId;
+        h+='<div class="pi'+(on?' on':'')+'" onclick="S.selId=\''+pr.id+'\';S.step=0;render()">';
+        h+='<div style="display:flex;justify-content:space-between;align-items:flex-start">';
+        h+='<div style="flex:1;min-width:0"><div class="pi-id">'+pr.id+' <span style="color:#888780">· '+esc(pr.dept)+'</span></div><div class="pi-nm">'+esc(pr.name)+'</div><div class="pi-mt">'+esc(pr.requester||pr.owner)+' · '+pr.budget.toLocaleString()+' THB</div></div>';
+        if(S.isAdmin)h+='<button onclick="event.stopPropagation();deleteProject(\''+pr.id+'\')" title="ลบ" style="flex-shrink:0;border:none;background:none;cursor:pointer;color:#c4c3bb;font-size:14px;padding:2px 4px;border-radius:4px" onmouseover="this.style.color=\'#a32d2d\'" onmouseout="this.style.color=\'#c4c3bb\'"><i class="ti ti-trash"></i></button>';
+        h+='</div><div class="pi-dots">';
+        pr.stepDone.forEach(function(d,idx){var c=d?'#639922':idx===pr.stepDone.filter(Boolean).length?'#ef9f27':'#d3d1c7';h+='<div class="pidot" style="background:'+c+'"></div>';});
+        h+='</div></div>';
+      });
+    });
+    h+='</div>';
+  } else h+='<div style="flex:1"></div>';
+  h+='<div class="sb-bot">';
+  if(S.isAdmin)h+='<button class="btn pri" style="width:100%" onclick="openAddProj()"><i class="ti ti-plus"></i> เพิ่มโครงการ</button>';
+  h+='<div style="display:flex;gap:6px">';
+  h+='<button class="btn" style="flex:1;font-size:12px" onclick="exportJSON()" title="บันทึกข้อมูลทั้งหมดลง PC"><i class="ti ti-download"></i> บันทึก JSON</button>';
+  h+='<label class="btn" style="flex:1;font-size:12px;cursor:pointer;justify-content:center" title="โหลดข้อมูลจากไฟล์"><i class="ti ti-upload"></i> โหลด JSON<input type="file" accept=".json" style="display:none" onchange="importJSON(event)"></label>';
+  h+='</div>';
+  if(S.lastSaved)h+='<div style="font-size:11px;color:#888780;text-align:center">บันทึกล่าสุด: '+S.lastSaved+'</div>';
+  h+='</div>';
+  h+='</div>';
+
+  // MAIN
+  h+='<div class="main">';
+  destroyCharts();
+  if(S.view==='dashboard') h+=dashHTML();
+  else {
+    if(!p){h+='<div class="empty" style="margin-top:4rem"><i class="ti ti-folder-open" style="font-size:40px;display:block;margin-bottom:10px"></i>เลือกโครงการด้านซ้าย</div>';}
+    else {
+      var dn2=p.stepDone.filter(Boolean).length,pct3=Math.round(dn2/4*100);
+      var od=parseD(p.end)&&parseD(p.end)<TODAY&&p.status!=='Completed';
+      var dl=parseD(p.end)?diffDays(parseD(p.end),TODAY):0;
+      var rdl=parseD(p.requiredDate)?diffDays(parseD(p.requiredDate),TODAY):null;
+      h+='<div class="ph"><div><div class="pt">'+esc(p.name)+'</div><div class="ps">'+p.id+' · '+esc(p.cat)+' · '+esc(p.requester||p.owner)+' ('+esc(p.dept)+')</div></div>';
+      h+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+bdg(p.priority)+bdg(p.status)+'</div></div>';
+      if(od)h+='<div class="alrt red"><i class="ti ti-alert-triangle"></i> เกินกำหนด '+Math.abs(dl)+' วัน</div>';
+      else if(p.status!=='Completed'&&dl>=0&&dl<=14)h+='<div class="alrt amb"><i class="ti ti-clock"></i> เหลือ '+dl+' วัน ถึงกำหนด</div>';
+      if(rdl!==null&&rdl>=0&&rdl<=14&&p.status!=='Completed')h+='<div class="alrt blue"><i class="ti ti-star"></i> กำหนดใช้งาน: อีก '+rdl+' วัน</div>';
+      h+='<div class="card"><div class="infog">';
+      h+='<div class="infoi"><label>ผู้ร้องขอ</label><span>'+esc(p.requester||'—')+'</span></div>';
+      h+='<div class="infoi"><label>Email ผู้ร้องขอ</label><span style="font-size:11px;color:#185fa5">'+esc(p.requesterEmail||'—')+'</span></div>';
+      h+='<div class="infoi"><label>หน่วยงาน</label><span>'+esc(p.dept||'—')+'</span></div>';
+      h+='<div class="infoi"><label>กำหนดใช้งาน</label><span>'+fmtD(p.requiredDate)+'</span></div>';
+      h+='<div class="infoi"><label>งบประมาณ</label><span>'+p.budget.toLocaleString()+' THB</span></div>';
+      h+='<div class="infoi"><label>Supplier</label><span>'+esc(p.supplier)+'</span></div>';
+      h+='<div class="infoi"><label>วันเริ่ม</label><span>'+fmtD(p.start)+'</span></div>';
+      h+='<div class="infoi"><label>วันสิ้นสุด</label><span>'+fmtD(p.end)+'</span></div>';
+      h+='<div class="infoi"><label>PIC</label><span>'+esc(p.pic)+'</span></div>';
+      h+='</div>';
+      h+='<div class="slbl">วัตถุประสงค์</div><div style="font-size:13px;color:#5f5e5a;margin-bottom:8px">'+esc(p.purposes||'—')+'</div>';
+      if(p.remark)h+='<div class="rmt">'+esc(p.remark)+'</div>';
+      h+='<div style="display:flex;justify-content:space-between;font-size:12px;color:#5f5e5a;margin-top:10px;margin-bottom:3px"><span>ความคืบหน้า</span><span>'+dn2+'/4 Step ('+pct3+'%)</span></div><div class="prog-w"><div class="prog-b" style="width:'+pct3+'%"></div></div></div>';
+      if(!S.isAdmin)h+='<div class="readonly-banner"><span><i class="ti ti-eye"></i> โหมดดูอย่างเดียว — เข้าระบบเพื่อแก้ไข/ส่ง Email</span><button class="btn" style="font-size:12px;padding:4px 10px" onclick="S.modal=\'pin\';S.pinInput=\'\';S.pinError=\'\';render()">เข้าระบบ</button></div>';
+      h+='<div class="step-tabs">';
+      STEP_NAMES.forEach(function(nm,idx){var on=S.step===idx;var dbg=p.stepDone[idx]?'#639922':on?'#185fa5':'#d3d1c7';var dfg=p.stepDone[idx]||on?'#fff':'#888780';var icon=p.stepDone[idx]?'<i class="ti ti-check" style="font-size:10px"></i>':(idx+1);h+='<button class="stab'+(on?' on':'')+'" onclick="S.step='+idx+';render()"><div class="sdot2" style="background:'+dbg+';color:'+dfg+'">'+icon+'</div>'+nm+'</button>';});
+      h+='</div>'+stepHTML(p);
+    }
+  }
+  h+='</div>'+modalHTML();
+  if(S.lbox){var lb=S.lbox,lp=projects.find(function(x){return x.id===lb.p;});var ld=lp&&lp.docs[lb.k]&&lp.docs[lb.k][lb.i];if(ld&&ld.t&&ld.t.startsWith('image/'))h+='<div class="lbox" onclick="S.lbox=null;render()"><button class="lclose" onclick="S.lbox=null;render()">✕</button><img src="'+ld.d+'" onclick="event.stopPropagation()"></div>';}
+  document.getElementById('app').innerHTML=h;
+  if(S.view==='dashboard')setTimeout(drawCharts,50);
+}
+
+function drawCharts(){
+  var comp=projects.filter(function(p){return p.status==='Completed';}).length;
+  var inprog=projects.filter(function(p){return p.status==='กำลังดำเนินการ'||p.status==='On-Process';}).length;
+  var pending=projects.filter(function(p){return p.status==='Pending';}).length;
+  var cancel=projects.filter(function(p){return p.status==='Cancel';}).length;
+  var sc2=document.getElementById('statusChart');
+  if(sc2)chartInstances.status=new Chart(sc2,{type:'doughnut',data:{labels:['เสร็จสิ้น','กำลังดำเนินการ','Pending','Cancel'],datasets:[{data:[comp,inprog,pending,cancel],backgroundColor:['#639922','#378add','#ef9f27','#b4b2a9'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:12},padding:12}}}}});
+  var cb={};CATS.slice(1).forEach(function(c){cb[c]=projects.filter(function(p){return p.cat===c;}).reduce(function(a,p){return a+p.budget;},0);});
+  var bc=document.getElementById('budgetChart');
+  if(bc)chartInstances.budget=new Chart(bc,{type:'bar',data:{labels:Object.keys(cb),datasets:[{label:'งบ (THB)',data:Object.values(cb),backgroundColor:['#b5d4f4','#9fe1cb','#c0dd97','#fac775','#f5c4b3'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:function(v){return(v/1000).toFixed(0)+'K';}}},x:{grid:{display:false}}}}});
+}
+
+function modalHTML(){
+  if(!S.modal)return '';
+  var p=getP(),f=S.form,h='';
+
+  if(S.modal==='pin'){
+    h='<div class="mbg" onclick="if(event.target===this){S.modal=null;render()}"><div class="pin-mdl"><i class="ti ti-lock" style="font-size:32px;color:#185fa5;display:block;margin-bottom:8px"></i><div style="font-size:16px;font-weight:500;margin-bottom:4px">เข้าสู่ระบบ Admin</div><div style="font-size:13px;color:#5f5e5a;margin-bottom:12px">ใส่ PIN เพื่อแก้ไข</div>';
+    if(S.pinError)h+='<div style="font-size:13px;color:#a32d2d;margin-bottom:6px">'+S.pinError+'</div>';
+    h+='<input class="pin-input" type="password" maxlength="8" value="'+esc(S.pinInput)+'" oninput="S.pinInput=this.value" onkeydown="if(event.key===\'Enter\')checkPin()" placeholder="••••"><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn" onclick="S.modal=null;render()">ยกเลิก</button><button class="btn blue" onclick="checkPin()"><i class="ti ti-login"></i> เข้าสู่ระบบ</button></div></div></div>';
+    return h;
+  }
+
+  if(S.modal==='email' && p){
+    var emailJsOk = EMAILJS.enabled && EMAILJS.publicKey && typeof emailjs !== 'undefined';
+    var gasOk = !!GAS_WEBHOOK;
+    h='<div class="mbg" onclick="if(event.target===this){S.modal=null;S.emailStatus=\'\';render()}"><div class="mdl"><div class="mhdr"><div class="mti"><i class="ti ti-mail"></i> ส่ง Email แจ้งเตือน — Step '+(f.stepIdx+1)+'</div><button class="btn" onclick="S.modal=null;S.emailStatus=\'\';render()"><i class="ti ti-x"></i></button></div>';
+    if(S.emailStatus)h+='<div class="alrt '+(S.emailStatus.indexOf('✓')===0?'gn':S.emailStatus.indexOf('✗')===0?'red':'blue')+'">'+esc(S.emailStatus)+'</div>';
+    h+='<div class="fg" style="margin-bottom:8px"><label>ถึง (To) — คั่นด้วยจุลภาค</label><input type="text" value="'+esc(f.to||'')+'" oninput="S.form.to=this.value"></div>';
+    h+='<div class="fg" style="margin-bottom:8px"><label>CC (เพิ่มเติม)</label><input type="text" value="'+esc(f.cc||'')+'" oninput="S.form.cc=this.value" placeholder="(เว้นว่างได้)"></div>';
+    h+='<div class="fg" style="margin-bottom:8px"><label>หัวข้อ (Subject)</label><input type="text" value="'+esc(f.subject||'')+'" oninput="S.form.subject=this.value"></div>';
+    h+='<div class="fg" style="margin-bottom:12px"><label>เนื้อหา (Body)</label><textarea rows="10" oninput="S.form.body=this.value" style="font-family:monospace;font-size:12px">'+esc(f.body||'')+'</textarea></div>';
+    h+='<div class="slbl">วิธีส่ง — เลือก 1 วิธี</div>';
+    h+='<button class="send-method" onclick="sendMailto()"><i class="ti ti-mail-opened"></i><div><strong>1. เปิดใน Email Client (ใช้ได้ทันที)</strong><small>เปิด Outlook/Gmail พร้อมเนื้อหา — กด Send เอง</small></div></button>';
+    h+='<button class="send-method" onclick="copyEmail()" '+(navigator.clipboard?'':'disabled')+'><i class="ti ti-copy"></i><div><strong>2. Copy ข้อความ</strong><small>คัดลอกเนื้อหาไปวางใน Email ที่ใช้</small></div></button>';
+    h+='<button class="send-method" onclick="sendEmailJS()" '+(emailJsOk?'':'disabled')+'><i class="ti ti-send"></i><div><strong>3. ส่งอัตโนมัติผ่าน EmailJS</strong><small>'+(emailJsOk?'พร้อมใช้ — ส่งทันทีโดยไม่ต้องเปิด Email Client':'ยังไม่ได้ตั้งค่า — ดูคำแนะนำในโค้ด')+'</small></div></button>';
+    h+='<button class="send-method" onclick="sendGAS()" '+(gasOk?'':'disabled')+'><i class="ti ti-brand-google"></i><div><strong>4. ส่งผ่าน Google Apps Script</strong><small>'+(gasOk?'พร้อมใช้ — ส่งผ่าน Gmail ของบริษัท':'ยังไม่ได้ตั้งค่า — ดูคำแนะนำในโค้ด')+'</small></div></button>';
+    h+='<div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn" onclick="S.modal=null;S.emailStatus=\'\';render()">ปิด</button></div></div></div>';
+    return h;
+  }
+
+  if(S.modal==='addProj'){
+    h='<div class="mbg" onclick="if(event.target===this){S.modal=null;render()}"><div class="mdl"><div class="mhdr"><div class="mti">เพิ่มโครงการใหม่</div><button class="btn" onclick="S.modal=null;render()"><i class="ti ti-x"></i></button></div><div class="fgrid">';
+    h+='<div class="fg" style="grid-column:1/-1"><label>ชื่อโครงการ *</label><input type="text" value="'+esc(f.name||'')+'" oninput="S.form.name=this.value"></div>';
+    h+='<div class="fg"><label>ผู้ร้องขอ *</label><input type="text" value="'+esc(f.requester||'')+'" oninput="S.form.requester=this.value"></div>';
+    h+='<div class="fg"><label>Email ผู้ร้องขอ</label><input type="email" value="'+esc(f.requesterEmail||'')+'" oninput="S.form.requesterEmail=this.value" placeholder="name@tri-wall.com"></div>';
+    h+='<div class="fg"><label>หน่วยงาน</label><select onchange="S.form.dept=this.value">'+DEPTS.map(function(d){return'<option'+(f.dept===d?' selected':'')+'>'+d+'</option>';}).join('')+'</select></div>';
+    h+='<div class="fg"><label>กำหนดใช้งาน</label><input type="date" value="'+esc(f.requiredDate||'')+'" onchange="S.form.requiredDate=this.value"></div>';
+    h+='<div class="fg"><label>ประเภท</label><select onchange="S.form.cat=this.value">'+CATS.slice(1).map(function(c){return'<option'+(f.cat===c?' selected':'')+'>'+c+'</option>';}).join('')+'</select></div>';
+    h+='<div class="fg"><label>พื้นที่</label><input type="text" value="'+esc(f.area||'')+'" oninput="S.form.area=this.value"></div>';
+    h+='<div class="fg"><label>PIC</label><input type="text" value="'+esc(f.pic||'')+'" oninput="S.form.pic=this.value"></div>';
+    h+='<div class="fg"><label>Supplier</label><input type="text" value="'+esc(f.supplier||'')+'" oninput="S.form.supplier=this.value"></div>';
+    h+='<div class="fg"><label>Email Supplier</label><input type="email" value="'+esc(f.supplierEmail||'')+'" oninput="S.form.supplierEmail=this.value"></div>';
+    h+='<div class="fg"><label>งบประมาณ (THB)</label><input type="number" value="'+esc(f.budget||'')+'" oninput="S.form.budget=this.value"></div>';
+    h+='<div class="fg"><label>Priority</label><select onchange="S.form.priority=this.value"><option'+(f.priority==='High'?' selected':'')+'>High</option><option'+(f.priority==='Medium'?' selected':'')+'>Medium</option><option'+(f.priority==='Low'?' selected':'')+'>Low</option></select></div>';
+    h+='<div class="fg"><label>วันเริ่ม</label><input type="date" value="'+esc(f.start||'')+'" onchange="S.form.start=this.value"></div>';
+    h+='<div class="fg"><label>วันสิ้นสุด</label><input type="date" value="'+esc(f.end||'')+'" onchange="S.form.end=this.value"></div>';
+    h+='<div class="fg" style="grid-column:1/-1"><label>วัตถุประสงค์</label><textarea rows="2" oninput="S.form.purposes=this.value">'+esc(f.purposes||'')+'</textarea></div>';
+    h+='</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="S.modal=null;render()">ยกเลิก</button><button class="btn pri" '+(f.name?'':'disabled')+' onclick="saveProj()">บันทึก</button></div></div></div>';
+  }
+
+  if((S.modal==='addSub'||S.modal==='editSub')&&p){
+    var isEd=S.modal==='editSub';
+    h='<div class="mbg" onclick="if(event.target===this){S.modal=null;render()}"><div class="mdl"><div class="mhdr"><div class="mti">'+(isEd?'แก้ไข':'เพิ่ม')+' Sub-task</div><button class="btn" onclick="S.modal=null;render()"><i class="ti ti-x"></i></button></div><div class="fgrid">';
+    h+='<div class="fg"><label>รหัส</label><input type="text" value="'+esc(f.id||'')+'" oninput="S.form.id=this.value"></div>';
+    h+='<div class="fg"><label>PIC</label><input type="text" value="'+esc(f.pic||'')+'" oninput="S.form.pic=this.value"></div>';
+    h+='<div class="fg" style="grid-column:1/-1"><label>รายละเอียดงาน *</label><input type="text" value="'+esc(f.desc||'')+'" oninput="S.form.desc=this.value"></div>';
+    h+='<div class="fg"><label>วันเริ่ม</label><input type="date" value="'+esc(f.start||'')+'" onchange="S.form.start=this.value;calcDur()"></div>';
+    h+='<div class="fg"><label>วันสิ้นสุด</label><input type="date" value="'+esc(f.end||'')+'" onchange="S.form.end=this.value;calcDur()"></div>';
+    h+='<div class="fg"><label>ระยะเวลา (วัน)</label><input type="number" id="fdur" value="'+esc(f.dur||'')+'" oninput="S.form.dur=Number(this.value)"></div>';
+    h+='<div class="fg"><label>สถานะ</label><select onchange="S.form.status=this.value">'+STATUSES.map(function(s){return'<option'+(f.status===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div>';
+    h+='<div class="fg" style="grid-column:1/-1"><label>หมายเหตุ</label><textarea rows="2" oninput="S.form.remark=this.value">'+esc(f.remark||'')+'</textarea></div>';
+    h+='</div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">';
+    if(isEd)h+='<button class="btn red" onclick="delSub()"><i class="ti ti-trash"></i> ลบ</button>';
+    h+='<button class="btn" onclick="S.modal=null;render()">ยกเลิก</button><button class="btn pri" '+(f.desc?'':'disabled')+' onclick="saveSub()">บันทึก</button></div></div></div>';
+  }
+  return h;
+}
+
+// ─── EMAIL ACTIONS ─────────────────────────────────
+function openEmail(stepIdx){
+  if(!S.isAdmin)return;
+  var p=getP();if(!p)return;
+  var t=emailTemplate(p,stepIdx);
+  S.form={stepIdx:stepIdx,to:t.to,cc:'',subject:t.subject,body:t.body};
+  S.modal='email';S.emailStatus='';
+  render();
+}
+
+function sendMailto(){
+  var f=S.form;
+  var url='mailto:'+encodeURIComponent(f.to)+'?subject='+encodeURIComponent(f.subject)+'&body='+encodeURIComponent(f.body);
+  if(f.cc)url+='&cc='+encodeURIComponent(f.cc);
+  window.location.href=url;
+  S.emailStatus='✓ เปิด Email Client แล้ว — กรุณากด Send ใน Outlook/Gmail';
+  render();
+}
+
+function copyEmail(){
+  var f=S.form;
+  var txt='ถึง: '+f.to+(f.cc?'\nCC: '+f.cc:'')+'\nหัวข้อ: '+f.subject+'\n\n'+f.body;
+  navigator.clipboard.writeText(txt).then(function(){S.emailStatus='✓ คัดลอกแล้ว — วางใน Email ของคุณได้เลย';render();}).catch(function(){S.emailStatus='✗ คัดลอกไม่สำเร็จ';render();});
+}
+
+function sendEmailJS(){
+  if(typeof emailjs==='undefined'){S.emailStatus='✗ ยังไม่ได้โหลด EmailJS library (uncomment script tag ใน <head>)';render();return;}
+  var f=S.form;
+  S.emailStatus='⏳ กำลังส่ง...';render();
+  emailjs.init({publicKey:EMAILJS.publicKey});
+  emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, {to_email:f.to, cc_email:f.cc, subject:f.subject, message:f.body})
+    .then(function(){S.emailStatus='✓ ส่ง Email สำเร็จ!';render();})
+    .catch(function(err){S.emailStatus='✗ ส่งไม่สำเร็จ: '+err.text;render();});
+}
+
+function sendGAS(){
+  var f=S.form;
+  S.emailStatus='⏳ กำลังส่งผ่าน Google Apps Script...';render();
+  fetch(GAS_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:f.to,cc:f.cc,subject:f.subject,body:f.body})})
+    .then(function(){S.emailStatus='✓ ส่งคำขอแล้ว (โปรดตรวจสอบ Email ผู้รับ)';render();})
+    .catch(function(err){S.emailStatus='✗ ส่งไม่สำเร็จ: '+err.message;render();});
+}
+
+// ─── OTHER ACTIONS ─────────────────────────────────
+function checkPin(){if(S.pinInput===ADMIN_PIN){S.isAdmin=true;S.modal=null;S.pinInput='';S.pinError='';render();}else{S.pinError='PIN ไม่ถูกต้อง';render();}}
+function toggleStep(pid,i){if(!S.isAdmin)return;var p=projects.find(function(x){return x.id===pid;});if(!p)return;p.stepDone[i]=p.stepDone[i]?0:1;p.status=p.stepDone.every(Boolean)?'Completed':'กำลังดำเนินการ';render();saveToDB();}
+function openAddProj(){if(!S.isAdmin)return;S.modal='addProj';S.form={name:'',requester:'',requesterEmail:'',dept:'Engineering',requiredDate:'',cat:'Project',area:'',pic:'',supplier:'',supplierEmail:'',budget:'',priority:'High',start:'',end:'',purposes:''};render();}
+function saveProj(){var f=S.form;if(!f.name)return;var id='TWTH-'+String(30+projects.length).padStart(2,'0');projects.push({id:id,name:f.name,cat:f.cat||'Project',area:f.area,requester:f.requester,requesterEmail:f.requesterEmail,dept:f.dept,requiredDate:f.requiredDate,owner:f.requester,pic:f.pic,supplier:f.supplier,supplierEmail:f.supplierEmail,budget:Number(f.budget)||0,priority:f.priority||'High',start:f.start,end:f.end,status:'กำลังดำเนินการ',stepDone:[1,0,0,0],remark:'',purposes:f.purposes,suppliers:[f.supplier,'','',''],subtasks:[],docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}});S.selId=id;S.step=1;S.modal=null;S.view='projects';render();saveToDB();}
+function openAddSub(){if(!S.isAdmin)return;var p=getP();if(!p)return;S.modal='addSub';S.editId=null;S.form={id:'1.'+(p.subtasks.length+1),desc:'',pic:'Mr.Akkarapon',start:'',end:'',dur:0,status:'Pending',remark:''};render();}
+function openEditSub(pid,sid){if(!S.isAdmin)return;var p=projects.find(function(x){return x.id===pid;});if(!p)return;var t=p.subtasks.find(function(x){return x.id===sid;});if(!t)return;S.selId=pid;S.modal='editSub';S.editId=sid;S.form={id:t.id,desc:t.desc,pic:t.pic,start:t.start,end:t.end,dur:t.dur,status:t.status,remark:t.remark};render();}
+function calcDur(){var f=S.form;if(f.start&&f.end){var d=diffDays(parseD(f.end),parseD(f.start));S.form.dur=Math.max(1,d);var el=document.getElementById('fdur');if(el)el.value=S.form.dur;}}
+function saveSub(){var p=getP(),f=S.form;if(!p||!f.desc)return;if(S.modal==='editSub'&&S.editId){var idx=p.subtasks.findIndex(function(x){return x.id===S.editId;});if(idx>=0)p.subtasks[idx]={id:f.id,desc:f.desc,pic:f.pic,start:f.start,end:f.end,dur:f.dur||0,status:f.status,remark:f.remark};}else{p.subtasks.push({id:f.id,desc:f.desc,pic:f.pic,start:f.start,end:f.end,dur:f.dur||0,status:f.status,remark:f.remark});}S.modal=null;render();}
+function delSub(){var p=getP();if(!p||!S.editId)return;p.subtasks=p.subtasks.filter(function(x){return x.id!==S.editId;});S.modal=null;render();}
+function openLbox(pid,key,i){S.lbox={p:pid,k:key,i:parseInt(i)};render();}
+function handleUpl(ev,pid,key){if(!S.isAdmin)return;var p=projects.find(function(x){return x.id===pid;});if(!p)return;if(!p.docs[key])p.docs[key]=[];var files=Array.from(ev.target.files),done=0;files.forEach(function(f){var r=new FileReader();r.onload=function(e){p.docs[key].push({n:f.name,d:e.target.result,t:f.type});done++;if(done===files.length)render();};r.readAsDataURL(f);});}
+function delDoc(pid,key,i){if(!S.isAdmin)return;var p=projects.find(function(x){return x.id===pid;});if(!p||!p.docs[key])return;p.docs[key].splice(parseInt(i),1);render();}
+
+// ─── DATABASE FUNCTIONS (Google Apps Script) ────────────────────────────
+function loadFromDB(){
+  S.dbLoading=true;S.dbStatus='⏳ กำลังโหลดข้อมูลจาก Google Sheet...';render();
+  fetch(DB_URL+'?action=getAll')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(data.ok && data.data && data.data.length>0){
+        projects = data.data.map(function(row){
+          return {
+            id:row.id||'',name:row.name||'',cat:row.cat||'Project',
+            area:row.area||'',requester:row.requester||'',requesterEmail:row.requesterEmail||'',
+            dept:row.dept||'Engineering',requiredDate:row.requiredDate||'',
+            owner:row.owner||row.requester||'',pic:row.pic||'',
+            supplier:row.supplier||'',supplierEmail:row.supplierEmail||'',
+            budget:Number(row.budget)||0,priority:row.priority||'Medium',
+            start:row.start||'',end:row.end||'',status:row.status||'Pending',
+            stepDone:[Number(row.s1)||0,Number(row.s2)||0,Number(row.s3)||0,Number(row.s4)||0],
+            remark:row.remark||'',purposes:row.purposes||'',
+            suppliers:[row.supplier||'','','',''],subtasks:[],
+            docs:{s1:[],s2:[],s3:[],s4b:[],s4a:[]}
+          };
+        });
+        S.selId=projects[0]?projects[0].id:'';
+        S.dbStatus='✓ โหลดข้อมูล '+projects.length+' โครงการจาก Google Sheet';
+      } else {
+        S.dbStatus='⚠️ ยังไม่มีข้อมูลใน Sheet — เริ่มเพิ่มโครงการได้เลย';
+        projects=[];
+      }
+      S.dbLoading=false;render();
+    })
+    .catch(function(err){
+      S.dbStatus='❌ โหลดไม่สำเร็จ: '+err.message+' — ใช้ข้อมูลในเครื่องแทน';
+      S.dbLoading=false;render();
+    });
+}
+
+function saveToDB(){
+  if(!S.isAdmin)return;
+  var payload={action:'save',projects:projects.map(function(p){
+    return {id:p.id,name:p.name,cat:p.cat,area:p.area,
+      requester:p.requester||'',requesterEmail:p.requesterEmail||'',
+      dept:p.dept||'',requiredDate:p.requiredDate||'',
+      owner:p.owner||'',pic:p.pic||'',supplier:p.supplier||'',
+      supplierEmail:p.supplierEmail||'',budget:p.budget||0,
+      priority:p.priority||'',start:p.start||'',end:p.end||'',
+      status:p.status||'',remark:p.remark||'',purposes:p.purposes||'',
+      stepDone:p.stepDone||[0,0,0,0]};
+  })};
+  S.dbStatus='⏳ กำลังบันทึกลง Google Sheet...';render();
+  fetch(DB_URL,{method:'POST',body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      S.dbStatus=data.ok?'✓ บันทึกลง Google Sheet แล้ว — Real-time ทุกคนเห็น':'❌ บันทึกไม่สำเร็จ: '+(data.error||'');
+      S.lastSaved=new Date().toLocaleDateString('th-TH');
+      render();
+    })
+    .catch(function(err){S.dbStatus='❌ บันทึกไม่สำเร็จ: '+err.message;render();});
+}
+
+
+function exportJSON(){
+  var now=new Date();
+  var stamp=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  var fname='projects_'+stamp+'.json';
+  var payload={version:1,exportedAt:now.toISOString(),projects:projects};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  S.lastSaved=stamp;render();
+}
+function importJSON(ev){
+  var file=ev.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      var imported=Array.isArray(data)?data:(data.projects||[]);
+      if(!imported.length){alert('ไม่พบข้อมูลโครงการในไฟล์นี้');return;}
+      imported.forEach(function(p){if(!p.docs)p.docs={s1:[],s2:[],s3:[],s4b:[],s4a:[]};});
+      projects=imported;
+      S.selId=projects[0]?projects[0].id:'';
+      S.lastSaved=(data.exportedAt||'').slice(0,10)||'โหลดแล้ว';
+      alert('โหลดสำเร็จ '+projects.length+' โครงการ');
+      render();
+    }catch(err){alert('ไฟล์ไม่ถูกต้อง: '+err.message);}
+  };
+  reader.readAsText(file);
+}
+
+// โหลดข้อมูลจาก Google Sheet เมื่อเปิดระบบ
+loadFromDB();
+</script>
+</body>
+</html>
